@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>采购审批工作台</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">审</span>
+          <div>
+            <h1>采购审批</h1>
+            <p>Camunda + MongoDB</p>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="审批工作台导航">
+          <button class="nav-item is-active" data-panel="submitPanel">提交申请</button>
+          <button class="nav-item" data-panel="statusPanel">状态查询</button>
+          <button class="nav-item" data-panel="decisionPanel">主管审批</button>
+        </nav>
+
+        <section class="engine-card">
+          <span class="metric-label">流程引擎</span>
+          <strong id="engineState">检测中</strong>
+          <p id="engineDetail">正在检查 Camunda 连接</p>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="workspace-header">
+          <div>
+            <p class="eyebrow">NovelBio Internal Demo</p>
+            <h2>试剂与耗材采购审批</h2>
+          </div>
+          <a class="ghost-link" href="http://localhost:9090" target="_blank" rel="noreferrer">
+            打开 Camunda
+          </a>
+        </header>
+
+        <section class="status-strip" id="toast" aria-live="polite">
+          <span>等待操作</span>
+        </section>
+
+        <div class="panel-grid">
+          <section class="panel is-visible" id="submitPanel">
+            <div class="panel-heading">
+              <span class="step-number">01</span>
+              <div>
+                <h3>提交采购申请</h3>
+                <p>创建业务申请单并启动 Camunda 审批流程。</p>
+              </div>
+            </div>
+
+            <form class="form-grid" id="submitForm">
+              <label>
+                <span>申请标题</span>
+                <input name="title" value="采购单细胞建库试剂" required />
+              </label>
+              <label>
+                <span>申请人</span>
+                <input name="applicant" value="alice" required />
+              </label>
+              <label>
+                <span>主管</span>
+                <input name="manager" value="managerA" required />
+              </label>
+              <label>
+                <span>金额</span>
+                <input name="amount" type="number" min="0.01" step="0.01" value="1200" required />
+              </label>
+              <button class="primary-action" type="submit">提交并启动流程</button>
+            </form>
+          </section>
+
+          <section class="panel" id="statusPanel">
+            <div class="panel-heading">
+              <span class="step-number">02</span>
+              <div>
+                <h3>查询申请状态</h3>
+                <p>从 MongoDB 业务快照读取审批状态。</p>
+              </div>
+            </div>
+
+            <form class="lookup-row" id="lookupForm">
+              <input name="applicationId" placeholder="输入 applicationId" required />
+              <button type="submit">查询</button>
+            </form>
+          </section>
+
+          <section class="panel" id="decisionPanel">
+            <div class="panel-heading">
+              <span class="step-number">03</span>
+              <div>
+                <h3>主管审批</h3>
+                <p>完成 Camunda UserTask，并记录审批动作日志。</p>
+              </div>
+            </div>
+
+            <form class="form-grid" id="decisionForm">
+              <label class="wide-field">
+                <span>主管待办</span>
+                <div class="task-toolbar">
+                  <input id="taskAssigneeInput" value="managerA" aria-label="待办审批人" />
+                  <button id="loadTasksButton" type="button">加载待办</button>
+                </div>
+              </label>
+              <div class="task-list wide-field" id="taskList"></div>
+              <label>
+                <span>申请 ID</span>
+                <input name="applicationId" placeholder="提交后自动填入" required />
+              </label>
+              <label>
+                <span>任务 Key</span>
+                <input name="userTaskKey" type="number" placeholder="从 Camunda 页面复制" required />
+              </label>
+              <label>
+                <span>审批人</span>
+                <input name="approver" value="managerA" required />
+              </label>
+              <label>
+                <span>审批结论</span>
+                <select name="decision">
+                  <option value="APPROVE">通过</option>
+                  <option value="REJECT">驳回</option>
+                </select>
+              </label>
+              <label class="wide-field">
+                <span>审批意见</span>
+                <textarea name="comment" rows="3">同意采购，用于近期项目交付。</textarea>
+              </label>
+              <button class="primary-action" type="submit">提交审批动作</button>
+            </form>
+          </section>
+        </div>
+
+        <section class="result-layout">
+          <article class="application-card">
+            <div class="section-title">
+              <h3>当前申请</h3>
+              <button id="refreshButton" type="button">刷新</button>
+            </div>
+            <dl class="application-fields" id="applicationFields">
+              <div><dt>申请 ID</dt><dd>-</dd></div>
+              <div><dt>业务编号</dt><dd>-</dd></div>
+              <div><dt>状态</dt><dd>-</dd></div>
+              <div><dt>流程实例</dt><dd>-</dd></div>
+              <div><dt>申请人</dt><dd>-</dd></div>
+              <div><dt>主管</dt><dd>-</dd></div>
+              <div><dt>金额</dt><dd>-</dd></div>
+              <div><dt>最后意见</dt><dd>-</dd></div>
+            </dl>
+          </article>
+
+          <article class="recent-card">
+            <div class="section-title">
+              <h3>最近申请</h3>
+              <button id="clearRecentButton" type="button">清空</button>
+            </div>
+            <div class="recent-list" id="recentList"></div>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

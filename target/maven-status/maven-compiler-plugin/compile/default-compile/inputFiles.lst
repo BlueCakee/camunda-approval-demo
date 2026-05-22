@@ -1,0 +1,15 @@
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/ApprovalDemoApplication.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/camunda/ApprovalProcessClient.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/camunda/CamundaApprovalProcessClient.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/controller/ApprovalController.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/controller/ApprovalTaskController.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/domain/ApprovalActionLog.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/domain/ApprovalApplication.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/domain/ApprovalDecision.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/domain/ApprovalStatus.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/dto/ManagerDecisionRequest.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/dto/SubmitApprovalRequest.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/repository/ApprovalActionLogRepository.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/repository/ApprovalApplicationRepository.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/service/ApprovalApplicationService.java
+/home/novelbio/pro/camunda-approval-demo/src/main/java/com/novelbio/demo/approval/worker/ApprovalStatusWorker.java

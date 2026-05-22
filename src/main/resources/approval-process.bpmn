@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  id="Definitions_approval_demo"
+                  targetNamespace="http://novelbio.com/demo/approval">
+  <bpmn:process id="approval-process" name="Approval Demo Process" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_Submit" name="Submit">
+      <bpmn:outgoing>Flow_Start_To_Waiting</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_Start_To_Waiting" sourceRef="StartEvent_Submit" targetRef="Task_MarkWaiting" />
+    <bpmn:serviceTask id="Task_MarkWaiting" name="Mark waiting manager approval">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="mark-waiting-manager-approval" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Start_To_Waiting</bpmn:incoming>
+      <bpmn:outgoing>Flow_Waiting_To_Manager</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_Waiting_To_Manager" sourceRef="Task_MarkWaiting" targetRef="UserTask_ManagerApproval" />
+    <bpmn:userTask id="UserTask_ManagerApproval" name="Manager approval">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition assignee="=manager" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Waiting_To_Manager</bpmn:incoming>
+      <bpmn:outgoing>Flow_Manager_To_Gateway</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_Manager_To_Gateway" sourceRef="UserTask_ManagerApproval" targetRef="Gateway_Approved" />
+    <bpmn:exclusiveGateway id="Gateway_Approved" name="Approved?">
+      <bpmn:incoming>Flow_Manager_To_Gateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_Approved_To_Finish</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Rejected_To_Finish</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_Approved_To_Finish" name="approved" sourceRef="Gateway_Approved" targetRef="Task_Finish">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">=approved = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Rejected_To_Finish" name="rejected" sourceRef="Gateway_Approved" targetRef="Task_Finish">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">=approved = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:serviceTask id="Task_Finish" name="Sync final approval status">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="finish-approval" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_Approved_To_Finish</bpmn:incoming>
+      <bpmn:incoming>Flow_Rejected_To_Finish</bpmn:incoming>
+      <bpmn:outgoing>Flow_Finish_To_End</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_Finish_To_End" sourceRef="Task_Finish" targetRef="EndEvent_Done" />
+    <bpmn:endEvent id="EndEvent_Done" name="Done">
+      <bpmn:incoming>Flow_Finish_To_End</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+</bpmn:definitions>
